@@ -1,0 +1,5 @@
+# Padroniza os finais de linha do projeto
+* text=auto eol=lf
+# Arquivos Windows que precisam de CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf

@@ -1,0 +1,252 @@
+.admin-layout {
+  min-height: 100vh;
+  background: var(--clinic-background);
+}
+
+.admin-drawer {
+  border-right: 1px solid var(--clinic-border) !important;
+}
+
+.brand-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 20px;
+}
+
+.brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--clinic-primary);
+}
+
+.brand-name {
+  color: var(--clinic-text);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.brand-description {
+  color: var(--clinic-muted);
+  font-size: 12px;
+}
+
+.organization-area {
+  padding: 20px;
+}
+
+.organization-label,
+.page-eyebrow {
+  color: var(--clinic-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.organization-name {
+  margin-top: 7px;
+  color: var(--clinic-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.navigation-list {
+  padding: 12px;
+}
+
+.navigation-item {
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+.drawer-footer {
+  padding: 18px;
+}
+
+.admin-app-bar {
+  border-bottom: 1px solid var(--clinic-border) !important;
+  background: #ffffff !important;
+}
+
+.unit-selector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 16px;
+}
+
+.user-name {
+  color: var(--clinic-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.user-role {
+  color: var(--clinic-muted);
+  font-size: 11px;
+}
+
+.admin-content {
+  min-height: calc(100vh - 64px);
+  padding: 28px;
+}
+
+.dashboard-page {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  margin-top: 5px;
+  color: var(--clinic-text);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.page-description {
+  margin-top: 5px;
+  color: var(--clinic-muted);
+  font-size: 14px;
+}
+
+.dashboard-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--clinic-muted);
+  font-size: 13px;
+}
+
+.metric-card,
+.dashboard-card {
+  height: 100%;
+  border: 1px solid var(--clinic-border) !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+}
+
+.metric-card {
+  padding: 22px;
+}
+
+.metric-title {
+  color: var(--clinic-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.metric-value {
+  margin-top: 12px;
+  color: var(--clinic-text);
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.metric-description {
+  margin-top: 7px;
+  color: var(--clinic-muted);
+  font-size: 12px;
+}
+
+.section-title {
+  color: var(--clinic-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.section-description {
+  margin-top: 4px;
+  color: var(--clinic-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.dashboard-card .v-card-title {
+  padding: 20px;
+}
+
+.dashboard-card .v-card-text {
+  padding: 20px;
+}
+
+.appointments-table th {
+  color: var(--clinic-muted) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
+
+.appointments-table td {
+  color: var(--clinic-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.patient-name {
+  font-weight: 600;
+}
+
+.patient-specialty {
+  margin-top: 3px;
+  color: var(--clinic-muted);
+  font-size: 11px;
+}
+
+.summary-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.summary-label {
+  color: var(--clinic-muted);
+  font-size: 13px;
+}
+
+.summary-value {
+  color: var(--clinic-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .admin-content {
+    padding: 16px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .page-title {
+    font-size: 24px;
+  }
+
+  .dashboard-date {
+    font-size: 11px;
+  }
+
+  .user-information {
+    display: none;
+  }
+
+  .unit-selector {
+    margin-left: 0;
+  }
+}

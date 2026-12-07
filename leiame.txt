@@ -1,0 +1,39 @@
+
+. Ajuste Importante no .env do Laravel
+
+Como agora o Laravel e o PostgreSQL estão em containers separados, o Laravel não deve procurar o banco em 127.0.0.1. No Docker Compose, o endereço do banco é o nome do serviço (db).
+No arquivo backend/.env, ajuste estas linhas:
+env
+DB_CONNECTION=pgsql
+DB_HOST=db
+DB_PORT=5432
+DB_DATABASE=meu_projeto
+DB_USERNAME=postgres
+DB_PASSWORD=secret
+Use o código com cuidado.
+(Lembre-se também de conferir se o VITE_API_URL no frontend/.env está apontando para http://localhost:8000/api, pois quem faz a requisição da API é o seu navegador, 
+fora do Docker).
+
+. Comandos para Usar no Dia a Dia
+
+Com os arquivos salvos, abra o terminal na raiz do projeto e use estes comandos:
+• Subir toda a aplicação (e construir a imagem na primeira vez):bash
+docker compose up -d --build
+Use o código com cuidado.
+• Rodar as migrations do Laravel dentro do container:bash
+docker compose exec backend php artisan migrate
+Use o código com cuidado.
+• Ver os logs (para acompanhar erros do PHP ou do Vite):bash
+docker compose logs -f
+Use o código com cuidado.
+• Parar tudo quando terminar de trabalhar:bash
+docker compose down
+Use o código com cuidado.
+
+• volumes: - ./backend:/var/www: Espelha sua pasta local dentro do container. Quando você salva um arquivo no VS Code, ele atualiza instantaneamente dentro do
+ Docker (Hot Reload).
+• --host=0.0.0.0 e --host: Por padrão, servidores de desenvolvimento bloqueiam conexões externas. Essas flags permitem que o seu navegador 
+(que está fora do container) acesse as portas 8000 e 5173.
+• pgdata: Um volume gerenciado pelo Docker para garantir que os dados cadastrados no PostgreSQL não sejam apagados quando você rodar docker compose down.
+
+Quer testar agora e me dizer se apareceu algum erro no terminal? Se preferir, também posso te mostrar 

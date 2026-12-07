@@ -1,0 +1,46 @@
+:root {
+  font-family: 'Roboto', 'Segoe UI', sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  color-scheme: light;
+
+  --clinic-primary: #176b68;
+  --clinic-background: #f5f7fa;
+  --clinic-border: #e8edf2;
+  --clinic-text: #263746;
+  --clinic-muted: #8492a0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--clinic-background);
+  color: var(--clinic-text);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+a {
+  text-decoration: none;
+}

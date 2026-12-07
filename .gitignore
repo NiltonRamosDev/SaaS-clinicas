@@ -1,0 +1,28 @@
+# Ambiente
+.env
+.env.*
+!.env.example
+
+# Dependências
+vendor/
+node_modules/
+
+# Laravel
+/backend/storage/*.key
+/backend/storage/framework/
+/backend/storage/logs/
+/backend/bootstrap/cache/
+
+# Vue / Vite
+/frontend/dist/
+/frontend/.vite/
+
+# Docker e dados locais
+/docker/data/
+/docker/volumes/
+
+# IDE e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
