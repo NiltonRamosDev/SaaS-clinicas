@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { formatUserInitials } from '@/utils/formatters'
+import ClinicCrossIcon from '@/components/ClinicCrossIcon.vue'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -159,7 +160,7 @@ const navigationItems = computed(() => {
     >
       <div class="brand-area">
         <div class="brand-icon">
-          <v-icon icon="mdi-hospital-box" size="30" color="white" />
+          <ClinicCrossIcon :size="30" />
         </div>
 
         <div>

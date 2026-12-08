@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import ClinicCrossIcon from '@/components/ClinicCrossIcon.vue'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -53,11 +54,9 @@ async function submit() {
           class="pa-6"
         >
           <div class="text-center mb-6">
-            <v-icon
-              icon="mdi-hospital-box"
-              color="primary"
-              size="54"
-            />
+            <div class="brand-icon mx-auto" style="width: 58px; height: 58px; border-radius: 14px;">
+              <ClinicCrossIcon :size="38" />
+            </div>
 
             <h1 class="text-h5 font-weight-bold mt-3">
               CliniGestão
