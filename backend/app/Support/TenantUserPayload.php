@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\User;
+use App\Services\SubscriptionService;
 
 final class TenantUserPayload
 {
@@ -45,6 +46,10 @@ final class TenantUserPayload
             [$role, $permissions, $units] = $resolve();
         }
 
+        $subscription = $user->organization
+            ? app(SubscriptionService::class)->currentForOrganization($user->organization)
+            : null;
+
         return [
             'id' => $user->id,
             'organization_id' => $user->organization_id,
@@ -64,6 +69,13 @@ final class TenantUserPayload
                 'email' => $user->organization->email,
                 'phone' => $user->organization->phone,
                 'status' => $user->organization->status,
+            ] : null,
+            'subscription' => $subscription ? [
+                'status' => $subscription->status,
+                'plan_name' => $subscription->plan?->name,
+                'trial_ends_at' => $subscription->trial_ends_at?->toIso8601String(),
+                'is_blocked' => $subscription->isBlocked(),
+                'suspension_reason' => $subscription->suspension_reason,
             ] : null,
             'permissions' => $permissions,
             'units' => $units,

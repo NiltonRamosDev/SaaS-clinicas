@@ -1,0 +1,60 @@
+name: CD — Deploy Homologação e Produção
+
+on:
+  push:
+    branches: [staging]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Ambiente de destino'
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+
+jobs:
+  deploy-staging:
+    name: Deploy Homologação
+    if: github.ref == 'refs/heads/staging' || (github.event_name == 'workflow_dispatch' && inputs.environment == 'staging')
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Deploy via SSH em Homologação
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd ${{ secrets.STAGING_APP_DIR }}
+            git fetch --all
+            git checkout staging
+            git pull origin staging
+            docker compose -f docker-compose.staging.yml build --pull
+            docker compose -f docker-compose.staging.yml up -d
+            ./scripts/healthcheck.sh http://127.0.0.1:8080
+
+  deploy-production:
+    name: Deploy Produção (requer aprovação)
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.environment == 'production')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Backup pré-deploy e atualização em Produção
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.PROD_HOST }}
+          username: ${{ secrets.PROD_USER }}
+          key: ${{ secrets.PROD_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd ${{ secrets.PROD_APP_DIR }}
+            ./scripts/backup-postgres.sh
+            git fetch --all --tags
+            git checkout "${{ github.ref_name }}"
+            docker compose -f docker-compose.prod.yml build --pull
+            docker compose -f docker-compose.prod.yml up -d --remove-orphans
+            ./scripts/healthcheck.sh https://${{ secrets.PROD_DOMAIN }}

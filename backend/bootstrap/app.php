@@ -20,11 +20,17 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant' => \App\Http\Middleware\EnsureTenantContext::class,
             'unit.access' => \App\Http\Middleware\EnsureUnitAccess::class,
             'permission' => \App\Http\Middleware\EnsurePermission::class,
+            'super.admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
+            'subscription.active' => \App\Http\Middleware\EnsureActiveSubscription::class,
         ]);
 
         // Garante que o contexto multi-tenant e RLS sejam inicializados antes do route model binding.
         $middleware->prependToPriorityList(
             SubstituteBindings::class,
+            \App\Http\Middleware\EnsureTenantContext::class,
+        );
+        $middleware->prependToPriorityList(
+            \App\Http\Middleware\EnsureActiveSubscription::class,
             \App\Http\Middleware\EnsureTenantContext::class,
         );
         $middleware->prependToPriorityList(

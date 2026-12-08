@@ -129,6 +129,20 @@ const navigationItems = computed(() => {
       visible: auth.can('reports.view'),
       disabled: false,
     },
+    {
+      title: 'Assinatura e Plano',
+      icon: 'mdi-credit-card-check-outline',
+      to: '/assinatura',
+      visible: auth.can('subscription.view') || auth.can('organization.view'),
+      disabled: false,
+    },
+    {
+      title: 'Painel do Fornecedor',
+      icon: 'mdi-shield-crown-outline',
+      to: '/fornecedor',
+      visible: Boolean(auth.user?.is_super_admin),
+      disabled: false,
+    },
   ]
 
   return items.filter((item) => item.visible)

@@ -7,12 +7,19 @@ use App\Http\Requests\IndexUnitRequest;
 use App\Http\Requests\StoreUnitRequest;
 use App\Http\Requests\UpdateUnitRequest;
 use App\Models\Unit;
+use App\Services\SubscriptionService;
 use App\Support\QueryHelper;
+use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
 class UnitController extends Controller
 {
+    public function __construct(
+        private TenantContext $tenantContext,
+        private SubscriptionService $subscriptionService
+    ) {}
+
     public function index(IndexUnitRequest $request): JsonResponse
     {
         $query = Unit::query()->withCount('users');
@@ -51,6 +58,10 @@ class UnitController extends Controller
 
         $data['status'] = $data['status'] ?? 'active';
 
+        if ($data['status'] === 'active') {
+            $this->subscriptionService->assertCanAddUnit($this->tenantContext->organization());
+        }
+
         $unit = DB::transaction(function () use ($data, $userIds) {
             $unit = Unit::create($data);
 
@@ -82,6 +93,11 @@ class UnitController extends Controller
     {
         $record = Unit::findOrFail($unit);
         $data = $request->validated();
+
+        if (($data['status'] ?? $record->status) === 'active' && $record->status !== 'active') {
+            $this->subscriptionService->assertCanAddUnit($this->tenantContext->organization());
+        }
+
         $hasUserIds = array_key_exists('user_ids', $data);
         $userIds = $data['user_ids'] ?? [];
         unset($data['user_ids']);

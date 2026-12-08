@@ -292,6 +292,13 @@ final class RoleCatalog
                 'module' => 'notifications',
                 'description' => 'Permite reenviar notificações que falharam.',
             ],
+            // Parte 3 — Gestão Comercial / Assinatura
+            [
+                'name' => 'subscription.view',
+                'label' => 'Visualizar assinatura e plano',
+                'module' => 'subscription',
+                'description' => 'Permite consultar plano contratado, limites de uso, período de teste e faturas da assinatura.',
+            ],
         ];
     }
 
@@ -360,6 +367,7 @@ final class RoleCatalog
                     'reports.view',
                     'notifications.view',
                     'notifications.manage',
+                    'subscription.view',
                 ],
             ],
             'professional' => [

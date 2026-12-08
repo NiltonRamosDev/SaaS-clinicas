@@ -1,0 +1,52 @@
+# syntax=docker/dockerfile:1
+
+FROM composer:2.8 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --no-progress \
+    --prefer-dist \
+    --optimize-autoloader \
+    --no-scripts
+
+FROM php:8.3-fpm-alpine AS production
+
+RUN apk add --no-cache \
+    postgresql-dev \
+    icu-dev \
+    libzip-dev \
+    oniguruma-dev \
+    bash \
+    fcgi \
+    && docker-php-ext-install -j$(nproc) \
+        pdo_pgsql \
+        pgsql \
+        intl \
+        zip \
+        bcmath \
+        pcntl \
+        opcache \
+    && apk del --no-cache $PHPIZE_DEPS 2>/dev/null || true
+
+COPY docker/php/php.ini /usr/local/etc/php/conf.d/99-production.ini
+
+WORKDIR /var/www/html
+
+COPY --chown=www-data:www-data backend/ .
+COPY --from=vendor --chown=www-data:www-data /app/vendor ./vendor
+
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/app/private bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
+
+COPY docker/php/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+USER www-data
+
+EXPOSE 9000
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["php-fpm"]

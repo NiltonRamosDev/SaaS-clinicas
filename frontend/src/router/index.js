@@ -120,6 +120,18 @@ const router = createRouter({
           component: () => import('@/modules/reports/ReportsView.vue'),
           meta: { permission: 'reports.view' },
         },
+        {
+          path: 'assinatura',
+          name: 'subscription',
+          component: () => import('@/modules/subscription/SubscriptionView.vue'),
+          meta: { permission: 'subscription.view' },
+        },
+        {
+          path: 'fornecedor',
+          name: 'platform-admin',
+          component: () => import('@/modules/platform/PlatformAdminView.vue'),
+          meta: { requiresSuperAdmin: true },
+        },
       ],
     },
   ],
@@ -135,6 +147,10 @@ router.beforeEach(async (to) => {
   }
 
   if (to.meta.guestOnly && auth.isAuthenticated) {
+    return { name: 'dashboard' }
+  }
+
+  if (to.meta.requiresSuperAdmin && !auth.user?.is_super_admin) {
     return { name: 'dashboard' }
   }
 

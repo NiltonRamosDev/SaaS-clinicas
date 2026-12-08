@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\FinancialAccountController;
 use App\Http\Controllers\Api\FinancialReportController;
+use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\ManagementReportController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\MedicalRecordAttachmentController;
@@ -10,23 +11,34 @@ use App\Http\Controllers\Api\MedicalRecordController;
 use App\Http\Controllers\Api\OrganizationController;
 use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\PaymentMethodController;
+use App\Http\Controllers\Api\PlatformSaasController;
 use App\Http\Controllers\Api\ProfessionalController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\RoomController;
 use App\Http\Controllers\Api\ServiceController;
 use App\Http\Controllers\Api\SpecialtyController;
+use App\Http\Controllers\Api\SubscriptionController;
 use App\Http\Controllers\Api\UnitController;
 use App\Http\Controllers\Api\UserController;
 use App\Support\TenantUserPayload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+// Healthcheck público para monitoramento/load balancer (não expõe segredos)
+Route::get('/health', HealthController::class);
+
 Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     Route::get('/user', function (Request $request) {
         return response()->json(TenantUserPayload::build($request->user()));
     });
 
-    // Organização (auto-gestão do tenant e administração controlada)
+    // Assinatura da organização (acessível mesmo quando suspensa para consulta de regularização)
+    Route::get('/subscription', [SubscriptionController::class, 'showCurrent'])
+        ->middleware('permission:subscription.view|organization.view');
+
+    // Rotas operacionais exigem assinatura não suspensa/cancelada
+    Route::middleware(['subscription.active'])->group(function () {
+        // Organização (auto-gestão do tenant e administração controlada)
     Route::get('/organization', [OrganizationController::class, 'showCurrent'])
         ->middleware('permission:organization.view');
     Route::put('/organization', [OrganizationController::class, 'updateCurrent'])
@@ -224,4 +236,23 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
         Route::get('/reports/units', [ManagementReportController::class, 'units'])
             ->middleware('permission:reports.view');
     });
+    }); // fim subscription.active
+});
+
+// Painel Administrativo do Fornecedor SaaS (exclusivo super_admin)
+Route::middleware(['auth:sanctum', 'super.admin'])->prefix('platform')->group(function () {
+    Route::get('/overview', [PlatformSaasController::class, 'overview']);
+
+    Route::get('/plans', [PlatformSaasController::class, 'listPlans']);
+    Route::post('/plans', [PlatformSaasController::class, 'storePlan']);
+    Route::put('/plans/{plan}', [PlatformSaasController::class, 'updatePlan']);
+
+    Route::get('/subscriptions', [PlatformSaasController::class, 'listSubscriptions']);
+    Route::put('/subscriptions/{subscription}/plan', [PlatformSaasController::class, 'changePlan']);
+    Route::post('/subscriptions/{subscription}/suspend', [PlatformSaasController::class, 'suspendSubscription']);
+    Route::post('/subscriptions/{subscription}/reactivate', [PlatformSaasController::class, 'reactivateSubscription']);
+    Route::post('/subscriptions/{subscription}/invoices', [PlatformSaasController::class, 'storeInvoice']);
+
+    Route::post('/invoices/{invoice}/pay', [PlatformSaasController::class, 'payInvoice']);
+    Route::post('/billing/process-overdue', [PlatformSaasController::class, 'processOverdue']);
 });

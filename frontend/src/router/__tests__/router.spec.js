@@ -23,6 +23,12 @@ vi.mock('@/modules/reports/ReportsView.vue', () => ({
 vi.mock('@/modules/notifications/NotificationsView.vue', () => ({
   default: { template: '<div>Notifications</div>' },
 }))
+vi.mock('@/modules/subscription/SubscriptionView.vue', () => ({
+  default: { template: '<div>Subscription</div>' },
+}))
+vi.mock('@/modules/platform/PlatformAdminView.vue', () => ({
+  default: { template: '<div>PlatformAdmin</div>' },
+}))
 
 import router from '../index'
 
@@ -80,5 +86,16 @@ describe('router guards', () => {
     auth.user = { ...auth.user, permissions: [...auth.user.permissions, 'notifications.view'] }
     await router.push('/notificacoes')
     expect(router.currentRoute.value.name).toBe('notifications')
+
+    // Painel do fornecedor bloqueado para usuário comum e liberado para super_admin
+    await router.push('/fornecedor')
+    expect(router.currentRoute.value.name).toBe('dashboard')
+
+    auth.user = { ...auth.user, is_super_admin: true, permissions: [...auth.user.permissions, 'subscription.view'] }
+    await router.push('/assinatura')
+    expect(router.currentRoute.value.name).toBe('subscription')
+
+    await router.push('/fornecedor')
+    expect(router.currentRoute.value.name).toBe('platform-admin')
   })
 })

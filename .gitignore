@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+!.env.production.example
+!.env.staging.example
 
 # Dependências
 vendor/
@@ -20,6 +22,9 @@ node_modules/
 # Docker e dados locais
 /docker/data/
 /docker/volumes/
+/docker/certs/
+/docker/certbot/
+/backups/
 
 # IDE e sistema operacional
 .vscode/

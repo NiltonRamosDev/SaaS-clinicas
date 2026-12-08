@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\UpdateUserUnitsRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\SubscriptionService;
 use App\Support\QueryHelper;
 use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
@@ -17,7 +18,8 @@ use Illuminate\Support\Facades\DB;
 class UserController extends Controller
 {
     public function __construct(
-        private TenantContext $tenantContext
+        private TenantContext $tenantContext,
+        private SubscriptionService $subscriptionService
     ) {}
 
     public function index(IndexUserRequest $request): JsonResponse
@@ -78,6 +80,11 @@ class UserController extends Controller
         $unitIds = $data['unit_ids'] ?? [];
         unset($data['unit_ids']);
 
+        $newStatus = $data['status'] ?? 'active';
+        if ($newStatus === 'active') {
+            $this->subscriptionService->assertCanAddUser($this->tenantContext->organization());
+        }
+
         $user = DB::transaction(function () use ($data, $organizationId, $role, $unitIds) {
             $user = User::create([
                 'organization_id' => $organizationId,
@@ -118,6 +125,10 @@ class UserController extends Controller
         $authUser = $request->user();
         $record = User::forOrganization($organizationId)->findOrFail($user);
         $data = $request->validated();
+
+        if (($data['status'] ?? $record->status) === 'active' && $record->status !== 'active') {
+            $this->subscriptionService->assertCanAddUser($this->tenantContext->organization());
+        }
 
         $newRole = Role::findOrFail((int) $data['role_id']);
         $newStatus = $data['status'] ?? $record->status;
