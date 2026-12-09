@@ -7,7 +7,7 @@ set -euo pipefail
 
 COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.staging.yml}"
 DB_SERVICE="${DB_SERVICE:-db}"
-DB_USER="${DB_USERNAME:-saas_staging}"
+DB_USER="${DB_BACKUP_USER:-${DB_USERNAME:-postgres}}"
 SOURCE_DB="${DB_DATABASE:-saas_clinicas_staging}"
 TEST_DB="${SOURCE_DB}_restore_check"
 TMP_DUMP="/tmp/restore_check_$(date +%Y%m%d_%H%M%S).dump"

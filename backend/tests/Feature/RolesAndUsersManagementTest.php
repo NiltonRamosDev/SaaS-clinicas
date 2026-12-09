@@ -45,10 +45,7 @@ class RolesAndUsersManagementTest extends TestCase
             ->assertOk()
             ->assertJsonCount(2, 'data.permissions');
 
-        $ownerRole = Role::withoutGlobalScope('organization')
-            ->where('organization_id', $org->id)
-            ->where('slug', 'owner')
-            ->firstOrFail();
+        $ownerRole = $this->findRoleForOrg($org, 'owner');
 
         // Não permite inativar nem remover permissões administrativas do perfil Proprietário
         $this->actingAs($owner)
@@ -75,10 +72,7 @@ class RolesAndUsersManagementTest extends TestCase
         $unit2 = $this->createUnitForOrg($org, ['name' => 'Unidade 2']);
         $owner = $this->createUserForOrg($org, 'owner', [$unit1]);
 
-        $receptionistRole = Role::withoutGlobalScope('organization')
-            ->where('organization_id', $org->id)
-            ->where('slug', 'receptionist')
-            ->firstOrFail();
+        $receptionistRole = $this->findRoleForOrg($org, 'receptionist');
 
         $created = $this->actingAs($owner)
             ->postJson('/api/users', [
@@ -110,10 +104,7 @@ class RolesAndUsersManagementTest extends TestCase
             ->assertJsonPath('total', 1);
 
         // Proprietário não pode inativar a si mesmo nem remover o último proprietário ativo
-        $ownerRole = Role::withoutGlobalScope('organization')
-            ->where('organization_id', $org->id)
-            ->where('slug', 'owner')
-            ->firstOrFail();
+        $ownerRole = $this->findRoleForOrg($org, 'owner');
 
         $this->actingAs($owner)
             ->putJson("/api/users/{$owner->id}", [
@@ -142,10 +133,7 @@ class RolesAndUsersManagementTest extends TestCase
         $receptionist = $this->createUserForOrg($org, 'receptionist', [$unit]);
         $admin = $this->createUserForOrg($org, 'admin', [$unit]);
 
-        $ownerRole = Role::withoutGlobalScope('organization')
-            ->where('organization_id', $org->id)
-            ->where('slug', 'owner')
-            ->firstOrFail();
+        $ownerRole = $this->findRoleForOrg($org, 'owner');
 
         // Staff só visualiza pacientes; não cria/edita pacientes e não administra unidades/usuários/perfis/organização
         $this->actingAs($staff)->getJson('/api/patients')->assertOk();

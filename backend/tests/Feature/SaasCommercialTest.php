@@ -77,10 +77,7 @@ class SaasCommercialTest extends TestCase
             ->assertJsonValidationErrors(['plan_limit']);
 
         // Tentar criar um 3º usuário ativo deve falhar com 422 (limite = 2)
-        $staffRole = Role::withoutGlobalScope('organization')
-            ->where('organization_id', $org->id)
-            ->where('slug', 'staff')
-            ->firstOrFail();
+        $staffRole = $this->findRoleForOrg($org, 'staff');
 
         $this->actingAs($owner)
             ->postJson('/api/users', [
@@ -166,7 +163,7 @@ class SaasCommercialTest extends TestCase
         // Processamento de inadimplência (carência 7 dias) suspende automaticamente
         Artisan::call('subscriptions:process-billing', ['--grace-days' => 7]);
 
-        $sub->refresh();
+        $sub = PostgresRls::withoutRls(fn () => Subscription::withoutGlobalScope('organization')->findOrFail($sub->id));
         $this->assertSame('suspended', $sub->status);
 
         // Registrar pagamento da fatura reativa automaticamente a assinatura
@@ -178,7 +175,7 @@ class SaasCommercialTest extends TestCase
             ->assertOk()
             ->assertJsonPath('status', 'paid');
 
-        $sub->refresh();
+        $sub = PostgresRls::withoutRls(fn () => Subscription::withoutGlobalScope('organization')->findOrFail($sub->id));
         $this->assertSame('active', $sub->status);
         $this->assertNull($sub->suspended_at);
     }

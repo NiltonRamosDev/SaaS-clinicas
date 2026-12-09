@@ -39,7 +39,7 @@ class PatientManagementTest extends TestCase
 
         $patientId = $created->json('data.id');
 
-        $this->assertDatabaseHas('patients', [
+        $this->assertDatabaseHasWithoutRls('patients', [
             'id' => $patientId,
             'organization_id' => $orgA->id,
             'cpf' => '52998224725',

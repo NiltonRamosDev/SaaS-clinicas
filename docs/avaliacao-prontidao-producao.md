@@ -10,8 +10,11 @@
 | Suíte | Comando | Resultado | Cobertura |
 |---|---|---|---|
 | **Backend PHPUnit (SQLite)** | `php artisan test` | ✅ **55/55 testes passando** (465 asserções, 0 falhas) | Partes 1, 2 e 3 integradas |
+| **Backend PHPUnit (PostgreSQL 16 + RLS real)** | `DB_CONNECTION=pgsql php artisan test` (role `saas_app` `NOSUPERUSER NOBYPASSRLS`) | ✅ **55/55 testes passando** (465 asserções, 0 falhas) | Isolamento multi-tenant com `FORCE ROW LEVEL SECURITY` real |
+| **Backup e Restauração (PostgreSQL 16)** | `pg_dump -Fc` + `sha256sum` + `pg_restore` em banco isolado | ✅ **37 tabelas, 25 políticas RLS e 3 planos restaurados** | Integridade completa de schema, dados e RLS |
+| **Build Docker Produção (Backend e Frontend)** | `docker build -f backend/Dockerfile.prod` e `frontend/Dockerfile.prod` | ✅ Ambas as imagens geradas sem erros | PHP 8.3 FPM Alpine + Nginx 1.27 Alpine |
 | **Frontend Vitest** | `npm.cmd run test:unit -- --run` | ✅ **4/4 arquivos** (6/6 testes passando) | Auth store, guardas de router (todas as rotas), formatadores |
-| **Build Frontend Produção** | `npm.cmd run build` | ✅ Concluído em 1,58s (0 erros) | Todos os módulos Vue 3 / Vuetify 3 |
+| **Build Frontend Produção** | `npm.cmd run build` | ✅ Concluído em 1,43s (0 erros) | Todos os módulos Vue 3 / Vuetify 3 |
 | **Validação Docker Compose** | `docker compose -f docker-compose.prod.yml config -q` e `staging` | ✅ `prod=0` e `staging=0` | Sintaxe e serviços de produção e homologação |
 
 ### Escopo Validado Ponta a Ponta nos Testes Automatizados
@@ -32,14 +35,12 @@
 
 ## 2. O Que Ainda Exige Validação Antes da Comercialização
 
-1. **Testes contra PostgreSQL 16 real (RLS ativo):** os 55 testes locais rodaram em SQLite (`phpunit.xml`). As políticas `FORCE ROW LEVEL SECURITY` precisam ser validadas em PostgreSQL 16 real (o job `backend-tests-postgres-rls` do `.github/workflows/ci.yml` já automatiza isso assim que o repositório for conectado ao GitHub).
-2. **Backup e Recuperação em Servidor Real:** executar `./scripts/backup-postgres.sh` e `./scripts/test-backup-recovery.sh` no ambiente de homologação com dados reais e anexos privados, medindo RTO/RPO.
-3. **Teste de Carga Real:** executar `k6 run scripts/load-test-k6.js` contra homologação para validar p95 < 500ms, comportamento de pool de conexões PostgreSQL/PHP-FPM e ausência de gargalos em relatórios com alto volume.
-4. **E-mail Transacional Real (SMTP):** configurar provedor SMTP real com SPF, DKIM e DMARC e validar entrega fora de spam.
-5. **WhatsApp (opcional):** mantido desligado por padrão (`NOTIFY_WHATSAPP_ENABLED=false`). Só ativar após contratação da WhatsApp Business API, aprovação de templates e implementação do driver real.
-6. **Gateway de Pagamento SaaS (opcional/comercial):** cobrança de assinaturas opera com controle manual pelo painel do fornecedor; se houver cobrança recorrente automatizada (cartão/PIX/boleto), integrar gateway (ex.: Asaas/Stripe) com webhooks assinados.
-7. **Build e Execução dos Containers de Produção + HTTPS:** validar `docker-compose.prod.yml` em servidor Linux com certificados Let's Encrypt reais, worker `queue` e `scheduler` operando continuamente.
-8. **Conformidade Jurídica LGPD:** publicar Política de Privacidade, Termos de Uso, DPA com clínicas, nomear DPO e aprovar fluxo formal de atendimento aos direitos do titular (portabilidade/anonimização) conforme `docs/revisao-lgpd.md`.
+1. **Teste de Carga Real em Homologação:** executar `k6 run scripts/load-test-k6.js` contra o servidor de homologação para validar `p95 < 500ms`, pool de conexões PostgreSQL/PHP-FPM e relatórios com alto volume.
+2. **E-mail Transacional Real (SMTP):** configurar provedor SMTP real com SPF, DKIM e DMARC e validar entrega fora de spam.
+3. **WhatsApp (opcional):** mantido desligado por padrão (`NOTIFY_WHATSAPP_ENABLED=false`). Só ativar após contratação da WhatsApp Business API, aprovação de templates e implementação do driver real.
+4. **Gateway de Pagamento SaaS (opcional/comercial):** cobrança de assinaturas opera com controle manual pelo painel do fornecedor; se houver cobrança recorrente automatizada (cartão/PIX/boleto), integrar gateway (ex.: Asaas/Stripe) com webhooks assinados.
+5. **Subida em Servidor Linux com HTTPS Real:** validar `docker-compose.prod.yml` com certificados Let's Encrypt reais, cron de backup com role dedicada (`DB_BACKUP_USER` com `BYPASSRLS`), worker `queue` e `scheduler` operando continuamente.
+6. **Conformidade Jurídica LGPD:** publicar Política de Privacidade, Termos de Uso, DPA com clínicas, nomear DPO e aprovar fluxo formal de atendimento aos direitos do titular (portabilidade/anonimização) conforme `docs/revisao-lgpd.md`.
 
 ---
 

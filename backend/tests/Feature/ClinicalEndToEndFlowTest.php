@@ -106,7 +106,7 @@ class ClinicalEndToEndFlowTest extends TestCase
             ->json('data.id');
 
         // Agendamento deve estar em atendimento (in_attendance)
-        $this->assertDatabaseHas('appointments', [
+        $this->assertDatabaseHasWithoutRls('appointments', [
             'id' => $appointmentId,
             'status' => 'in_attendance',
         ]);
@@ -117,7 +117,7 @@ class ClinicalEndToEndFlowTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.status', 'finalized');
 
-        $this->assertDatabaseHas('appointments', [
+        $this->assertDatabaseHasWithoutRls('appointments', [
             'id' => $appointmentId,
             'status' => 'completed',
         ]);

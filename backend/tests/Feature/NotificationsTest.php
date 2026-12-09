@@ -7,6 +7,7 @@ use App\Models\NotificationLog;
 use App\Models\Patient;
 use App\Models\Professional;
 use App\Models\Service;
+use App\Support\PostgresRls;
 use App\Support\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -128,7 +129,10 @@ class NotificationsTest extends TestCase
 
         $this->assertCount(1, $this->logsFor($org, NotificationLog::TYPE_REMINDER));
         $this->assertSame('sent', $this->logsFor($org, NotificationLog::TYPE_REMINDER)[0]->status);
-        $this->assertSame(1, NotificationLog::withoutGlobalScopes()->where('type', NotificationLog::TYPE_REMINDER)->count());
+        $this->assertSame(
+            1,
+            PostgresRls::withoutRls(fn () => NotificationLog::withoutGlobalScopes()->where('type', NotificationLog::TYPE_REMINDER)->count())
+        );
     }
 
     public function test_cancelled_appointments_do_not_receive_reminders(): void

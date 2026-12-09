@@ -62,7 +62,7 @@ class OrganizationAndUnitManagementTest extends TestCase
             ->assertJsonPath('data.slug', 'clinica-nova-era');
 
         $newOrgId = $response->json('data.id');
-        $this->assertDatabaseHas('roles', [
+        $this->assertDatabaseHasWithoutRls('roles', [
             'organization_id' => $newOrgId,
             'slug' => 'owner',
         ]);
@@ -102,7 +102,7 @@ class OrganizationAndUnitManagementTest extends TestCase
 
         $unitId = $created->json('data.id');
 
-        $this->assertDatabaseHas('unit_user', [
+        $this->assertDatabaseHasWithoutRls('unit_user', [
             'organization_id' => $orgA->id,
             'unit_id' => $unitId,
             'user_id' => $staffA->id,

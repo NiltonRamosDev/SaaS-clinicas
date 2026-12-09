@@ -9,7 +9,8 @@ BACKUP_DIR="${BACKUP_DIR:-./backups}"
 RETENTION_DAYS="${RETENTION_DAYS:-14}"
 COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.prod.yml}"
 DB_SERVICE="${DB_SERVICE:-db}"
-DB_USER="${DB_USERNAME:-saas_app}"
+# Usar role de backup dedicada com BYPASSRLS (ex.: postgres), diferente da role de aplicação sem BYPASSRLS
+DB_USER="${DB_BACKUP_USER:-${DB_USERNAME:-postgres}}"
 DB_NAME="${DB_DATABASE:-saas_clinicas}"
 TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
 

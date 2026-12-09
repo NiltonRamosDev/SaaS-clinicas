@@ -152,7 +152,7 @@ class AppointmentSchedulingTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.rescheduled_from_id', $appt1Id);
 
-        $this->assertDatabaseHas('appointments', [
+        $this->assertDatabaseHasWithoutRls('appointments', [
             'id' => $appt1Id,
             'status' => Appointment::STATUS_RESCHEDULED,
         ]);

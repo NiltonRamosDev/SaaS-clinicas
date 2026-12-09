@@ -25,10 +25,7 @@ class TenantIsolationTest extends TestCase
         $orgB = $this->createOrganizationWithRoles(['name' => 'Organização B']);
         $unitB = $this->createUnitForOrg($orgB, ['name' => 'Unidade B']);
         $ownerB = $this->createUserForOrg($orgB, 'owner', [$unitB]);
-        $roleB = Role::withoutGlobalScope('organization')
-            ->where('organization_id', $orgB->id)
-            ->where('slug', 'staff')
-            ->firstOrFail();
+        $roleB = $this->findRoleForOrg($orgB, 'staff');
 
         $patientB = app(TenantContext::class)->runForOrganization($orgB, function () {
             return Patient::create([
@@ -93,7 +90,7 @@ class TenantIsolationTest extends TestCase
             ->putJson("/api/users/{$ownerB->id}", [
                 'name' => 'Hack',
                 'email' => $ownerB->email,
-                'role_id' => Role::withoutGlobalScope('organization')->where('organization_id', $orgA->id)->first()->id,
+                'role_id' => $this->findRoleForOrg($orgA, 'owner')->id,
             ])
             ->assertNotFound();
 
@@ -104,10 +101,7 @@ class TenantIsolationTest extends TestCase
             ->assertNotFound();
 
         // Tentativa de associar role_id ou unit_ids de B ao criar usuário em A falha na validação
-        $roleA = Role::withoutGlobalScope('organization')
-            ->where('organization_id', $orgA->id)
-            ->where('slug', 'staff')
-            ->firstOrFail();
+        $roleA = $this->findRoleForOrg($orgA, 'staff');
 
         $this->actingAs($ownerA)
             ->postJson('/api/users', [
