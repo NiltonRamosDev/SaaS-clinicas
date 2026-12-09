@@ -7,6 +7,7 @@ use App\Models\Organization;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\SubscriptionInvoice;
+use App\Services\Billing\AsaasBillingService;
 use App\Services\SubscriptionService;
 use App\Support\PostgresRls;
 use Illuminate\Http\JsonResponse;
@@ -17,7 +18,8 @@ use Illuminate\Validation\Rule;
 class PlatformSaasController extends Controller
 {
     public function __construct(
-        private SubscriptionService $subscriptionService
+        private SubscriptionService $subscriptionService,
+        private AsaasBillingService $asaasBillingService
     ) {}
 
     public function overview(): JsonResponse
@@ -252,6 +254,21 @@ class PlatformSaasController extends Controller
         $paid = $this->subscriptionService->markInvoicePaid($record, $validated);
 
         return response()->json($paid);
+    }
+
+    public function generateAsaasCharge(Request $request, int $invoice): JsonResponse
+    {
+        $validated = $request->validate([
+            'billing_type' => ['nullable', Rule::in(AsaasBillingService::ALLOWED_BILLING_TYPES)],
+        ]);
+
+        $record = PostgresRls::withoutRls(fn () => SubscriptionInvoice::withoutGlobalScope('organization')->findOrFail($invoice));
+        $updated = $this->asaasBillingService->attachChargeToInvoice(
+            $record,
+            $validated['billing_type'] ?? 'UNDEFINED'
+        );
+
+        return response()->json($updated);
     }
 
     public function processOverdue(Request $request): JsonResponse

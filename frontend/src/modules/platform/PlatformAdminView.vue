@@ -179,6 +179,19 @@ async function payInvoice(invoice) {
   }
 }
 
+async function generateAsaasLink(invoice) {
+  try {
+    await subscriptionService.generateAsaasCharge(invoice.id, 'UNDEFINED')
+    feedbackMsg.value = `Link de pagamento Asaas gerado para a fatura #${invoice.id}.`
+    await loadAll()
+  } catch (err) {
+    errorMsg.value =
+      err.response?.data?.message ||
+      Object.values(err.response?.data?.errors || {})[0]?.[0] ||
+      'Erro ao gerar cobrança no Asaas.'
+  }
+}
+
 async function suspendSub(sub) {
   const reason = prompt('Motivo da suspensão:', 'Inadimplência')
   if (reason === null) return
@@ -368,6 +381,26 @@ onMounted(loadAll)
                     >
                       Baixar
                     </v-btn>
+                    <v-btn
+                      v-if="['pending', 'overdue'].includes(inv.status) && !inv.invoice_url"
+                      size="x-small"
+                      color="primary"
+                      variant="tonal"
+                      @click="generateAsaasLink(inv)"
+                    >
+                      Asaas
+                    </v-btn>
+                    <v-btn
+                      v-if="inv.invoice_url && ['pending', 'overdue'].includes(inv.status)"
+                      :href="inv.invoice_url"
+                      target="_blank"
+                      rel="noopener"
+                      size="x-small"
+                      color="info"
+                      variant="text"
+                      icon="mdi-open-in-new"
+                      title="Abrir link Asaas"
+                    />
                   </div>
                 </td>
                 <td class="text-right">

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AppointmentController;
+use App\Http\Controllers\Api\AsaasWebhookController;
 use App\Http\Controllers\Api\FinancialAccountController;
 use App\Http\Controllers\Api\FinancialReportController;
 use App\Http\Controllers\Api\HealthController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\PaymentMethodController;
 use App\Http\Controllers\Api\PlatformSaasController;
 use App\Http\Controllers\Api\ProfessionalController;
+use App\Http\Controllers\Api\PublicOnboardingController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\RoomController;
 use App\Http\Controllers\Api\ServiceController;
@@ -27,13 +29,21 @@ use Illuminate\Support\Facades\Route;
 // Healthcheck público para monitoramento/load balancer (não expõe segredos)
 Route::get('/health', HealthController::class);
 
+// Catálogo público de planos para a Landing Page e Auto-cadastro
+Route::get('/public/plans', [PublicOnboardingController::class, 'plans']);
+
+// Webhook Asaas (autenticado pelo header asaas-access-token)
+Route::post('/webhooks/asaas', AsaasWebhookController::class);
+
 Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     Route::get('/user', function (Request $request) {
         return response()->json(TenantUserPayload::build($request->user()));
     });
 
-    // Assinatura da organização (acessível mesmo quando suspensa para consulta de regularização)
+    // Assinatura da organização (acessível mesmo quando suspensa para consulta e pagamento de regularização)
     Route::get('/subscription', [SubscriptionController::class, 'showCurrent'])
+        ->middleware('permission:subscription.view|organization.view');
+    Route::post('/subscription/checkout', [SubscriptionController::class, 'checkout'])
         ->middleware('permission:subscription.view|organization.view');
 
     // Rotas operacionais exigem assinatura não suspensa/cancelada
@@ -254,5 +264,6 @@ Route::middleware(['auth:sanctum', 'super.admin'])->prefix('platform')->group(fu
     Route::post('/subscriptions/{subscription}/invoices', [PlatformSaasController::class, 'storeInvoice']);
 
     Route::post('/invoices/{invoice}/pay', [PlatformSaasController::class, 'payInvoice']);
+    Route::post('/invoices/{invoice}/asaas-charge', [PlatformSaasController::class, 'generateAsaasCharge']);
     Route::post('/billing/process-overdue', [PlatformSaasController::class, 'processOverdue']);
 });

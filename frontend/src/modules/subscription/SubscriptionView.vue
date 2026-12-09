@@ -3,8 +3,16 @@ import { computed, onMounted, ref } from 'vue'
 import subscriptionService from '@/services/subscriptionService'
 
 const loading = ref(false)
+const checkoutLoading = ref(false)
 const errorMsg = ref('')
+const feedbackMsg = ref('')
 const data = ref(null)
+const showCheckoutDialog = ref(false)
+const checkoutForm = ref({
+  plan_id: null,
+  billing_cycle: 'monthly',
+  billing_type: 'UNDEFINED',
+})
 
 const statusConfig = {
   trialing: { color: 'info', label: 'Período de teste' },
@@ -23,6 +31,7 @@ const invoiceStatusConfig = {
 
 const sub = computed(() => data.value?.subscription ?? null)
 const usage = computed(() => data.value?.usage ?? null)
+const gateway = computed(() => data.value?.gateway ?? { enabled: false, environment: 'sandbox' })
 
 function usagePct(active, limit) {
   if (!limit) return 0
@@ -50,22 +59,84 @@ async function load() {
   }
 }
 
+function openCheckout() {
+  checkoutForm.value = {
+    plan_id: sub.value?.plan?.id ?? null,
+    billing_cycle: sub.value?.billing_cycle || 'monthly',
+    billing_type: 'UNDEFINED',
+  }
+  showCheckoutDialog.value = true
+}
+
+async function submitCheckout() {
+  checkoutLoading.value = true
+  errorMsg.value = ''
+  feedbackMsg.value = ''
+  try {
+    const inv = await subscriptionService.createCheckout(checkoutForm.value)
+    showCheckoutDialog.value = false
+    feedbackMsg.value = 'Cobrança gerada com sucesso via Asaas! Use o link abaixo ou o PIX Copia e Cola para pagar.'
+    await load()
+    if (inv?.invoice_url) {
+      window.open(inv.invoice_url, '_blank', 'noopener')
+    }
+  } catch (err) {
+    errorMsg.value =
+      err.response?.data?.message ||
+      Object.values(err.response?.data?.errors || {})[0]?.[0] ||
+      'Não foi possível gerar a cobrança no Asaas.'
+  } finally {
+    checkoutLoading.value = false
+  }
+}
+
+async function copyPix(code) {
+  try {
+    await navigator.clipboard.writeText(code)
+    feedbackMsg.value = 'Código PIX Copia e Cola copiado!'
+  } catch {
+    errorMsg.value = 'Não foi possível copiar o código PIX automaticamente.'
+  }
+}
+
 onMounted(load)
 </script>
 
 <template>
   <v-container fluid class="pa-6">
-    <div class="d-flex align-center mb-6">
+    <div class="d-flex flex-wrap align-center mb-6 gap-3">
       <div>
         <h1 class="text-h6 font-weight-bold">Assinatura e Limites do Plano</h1>
         <p class="text-body-2 text-medium-emphasis mt-1">
           Acompanhe o plano contratado, consumo de usuários e unidades e histórico de faturas.
         </p>
       </div>
+      <v-spacer />
+      <v-chip
+        v-if="gateway.enabled && gateway.environment === 'sandbox'"
+        color="warning"
+        variant="tonal"
+        size="small"
+        class="mr-2"
+      >
+        Asaas Sandbox (Testes)
+      </v-chip>
+      <v-btn
+        v-if="gateway.enabled && sub"
+        color="primary"
+        variant="flat"
+        prepend-icon="mdi-qrcode"
+        @click="openCheckout"
+      >
+        Pagar / Contratar Plano
+      </v-btn>
     </div>
 
-    <v-alert v-if="errorMsg" type="error" variant="tonal" density="compact" class="mb-4">
+    <v-alert v-if="errorMsg" type="error" variant="tonal" density="compact" class="mb-4" closable @click:close="errorMsg = ''">
       {{ errorMsg }}
+    </v-alert>
+    <v-alert v-if="feedbackMsg" type="success" variant="tonal" density="compact" class="mb-4" closable @click:close="feedbackMsg = ''">
+      {{ feedbackMsg }}
     </v-alert>
 
     <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-4" />
@@ -239,7 +310,7 @@ onMounted(load)
               <th class="text-right">Valor</th>
               <th>Status</th>
               <th>Pagamento</th>
-              <th>Referência</th>
+              <th>Link / PIX</th>
             </tr>
           </thead>
           <tbody>
@@ -257,7 +328,35 @@ onMounted(load)
                 </v-chip>
               </td>
               <td>{{ inv.paid_at ? fmtDate(inv.paid_at) : '-' }}</td>
-              <td>{{ inv.payment_reference || '-' }}</td>
+              <td>
+                <div class="d-flex align-center ga-2">
+                  <v-btn
+                    v-if="inv.invoice_url && ['pending', 'overdue'].includes(inv.status)"
+                    :href="inv.invoice_url"
+                    target="_blank"
+                    rel="noopener"
+                    size="x-small"
+                    color="primary"
+                    variant="tonal"
+                    prepend-icon="mdi-open-in-new"
+                  >
+                    Pagar fatura
+                  </v-btn>
+                  <v-btn
+                    v-if="inv.pix_qr_code && ['pending', 'overdue'].includes(inv.status)"
+                    size="x-small"
+                    color="teal"
+                    variant="tonal"
+                    prepend-icon="mdi-content-copy"
+                    @click="copyPix(inv.pix_qr_code)"
+                  >
+                    Copiar PIX
+                  </v-btn>
+                  <span v-if="!inv.invoice_url && !inv.pix_qr_code" class="text-caption text-medium-emphasis">
+                    {{ inv.payment_reference || '-' }}
+                  </span>
+                </div>
+              </td>
             </tr>
             <tr v-if="!data.invoices?.length">
               <td colspan="6" class="text-center text-medium-emphasis py-6">
@@ -267,6 +366,58 @@ onMounted(load)
           </tbody>
         </v-table>
       </v-card>
+
+      <!-- Dialog Checkout Asaas -->
+      <v-dialog v-model="showCheckoutDialog" max-width="480">
+        <v-card>
+          <v-card-title class="py-4 px-6">Contratar / Pagar Assinatura</v-card-title>
+          <v-divider />
+          <v-card-text class="pt-4">
+            <v-select
+              v-model="checkoutForm.plan_id"
+              :items="data.available_plans"
+              item-title="name"
+              item-value="id"
+              label="Plano"
+              density="compact"
+              class="mb-3"
+            />
+            <v-select
+              v-model="checkoutForm.billing_cycle"
+              :items="[
+                { value: 'monthly', label: 'Mensal' },
+                { value: 'yearly', label: 'Anual' },
+              ]"
+              item-title="label"
+              item-value="value"
+              label="Ciclo de cobrança"
+              density="compact"
+              class="mb-3"
+            />
+            <v-select
+              v-model="checkoutForm.billing_type"
+              :items="[
+                { value: 'UNDEFINED', label: 'Escolher no link (PIX, Boleto ou Cartão)' },
+                { value: 'PIX', label: 'PIX (aprovação imediata)' },
+                { value: 'BOLETO', label: 'Boleto Bancário' },
+                { value: 'CREDIT_CARD', label: 'Cartão de Crédito' },
+              ]"
+              item-title="label"
+              item-value="value"
+              label="Forma de pagamento"
+              density="compact"
+            />
+          </v-card-text>
+          <v-divider />
+          <v-card-actions class="px-6 py-3">
+            <v-spacer />
+            <v-btn variant="text" @click="showCheckoutDialog = false">Cancelar</v-btn>
+            <v-btn color="primary" variant="flat" :loading="checkoutLoading" @click="submitCheckout">
+              Gerar Cobrança
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
     </template>
   </v-container>
 </template>

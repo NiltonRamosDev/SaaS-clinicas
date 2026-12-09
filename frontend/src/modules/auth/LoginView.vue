@@ -112,6 +112,18 @@ async function submit() {
               Entrar
             </v-btn>
           </v-form>
+
+          <div class="text-center mt-5 text-body-2">
+            Ainda não tem conta?
+            <router-link to="/cadastro" class="text-primary font-weight-medium text-decoration-none">
+              Testar grátis 14 dias
+            </router-link>
+            <div class="mt-1">
+              <router-link to="/inicio" class="text-caption text-medium-emphasis text-decoration-none">
+                Conhecer o CliniGestão e planos
+              </router-link>
+            </div>
+          </div>
         </v-card>
       </v-col>
     </v-row>

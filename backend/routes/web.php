@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\PublicOnboardingController;
 use App\Support\TenantUserPayload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,6 +40,9 @@ Route::post('/login', function (Request $request) {
         'user' => TenantUserPayload::build($user),
     ]);
 })->middleware('throttle:6,1');
+
+Route::post('/register', [PublicOnboardingController::class, 'register'])
+    ->middleware('throttle:10,1');
 
 Route::post('/logout', function (Request $request) {
     Auth::guard('web')->logout();

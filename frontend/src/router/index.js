@@ -8,6 +8,17 @@ const router = createRouter({
 
   routes: [
     {
+      path: '/inicio',
+      name: 'landing',
+      component: () => import('@/modules/public/LandingView.vue'),
+    },
+    {
+      path: '/cadastro',
+      name: 'register',
+      component: () => import('@/modules/public/RegisterView.vue'),
+      meta: { guestOnly: true },
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/modules/auth/LoginView.vue'),

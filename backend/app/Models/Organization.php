@@ -15,6 +15,7 @@ class Organization extends Model
         'email',
         'phone',
         'status',
+        'asaas_customer_id',
     ];
 
     public function units(): HasMany

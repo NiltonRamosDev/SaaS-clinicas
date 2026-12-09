@@ -124,6 +124,18 @@ export const useAuthStore = defineStore('auth', {
       this.initialized = true
     },
 
+    async register(payload) {
+      this.registerUnitHeader()
+      await api.get('/sanctum/csrf-cookie')
+
+      const response = await api.post('/register', payload)
+
+      this.user = response.data.user
+      this.syncSelectedUnit()
+      this.initialized = true
+      return response.data
+    },
+
     async logout() {
       try {
         await api.post('/logout')

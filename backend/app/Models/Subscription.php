@@ -34,6 +34,7 @@ class Subscription extends Model
         'suspension_reason',
         'cancelled_at',
         'notes',
+        'asaas_subscription_id',
     ];
 
     protected function casts(): array

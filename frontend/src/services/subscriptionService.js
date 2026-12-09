@@ -7,6 +7,11 @@ export default {
     return res.data
   },
 
+  async createCheckout(data) {
+    const res = await api.post('/api/subscription/checkout', data)
+    return res.data
+  },
+
   // Painel Administrativo do Fornecedor (super_admin)
   async getPlatformOverview() {
     const res = await api.get('/api/platform/overview')
@@ -55,6 +60,13 @@ export default {
 
   async payInvoice(invoiceId, data = {}) {
     const res = await api.post(`/api/platform/invoices/${invoiceId}/pay`, data)
+    return res.data
+  },
+
+  async generateAsaasCharge(invoiceId, billingType = 'UNDEFINED') {
+    const res = await api.post(`/api/platform/invoices/${invoiceId}/asaas-charge`, {
+      billing_type: billingType,
+    })
     return res.data
   },
 

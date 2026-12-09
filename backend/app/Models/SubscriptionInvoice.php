@@ -26,6 +26,12 @@ class SubscriptionInvoice extends Model
         'payment_method',
         'payment_reference',
         'notes',
+        'gateway',
+        'gateway_payment_id',
+        'gateway_status',
+        'invoice_url',
+        'bank_slip_url',
+        'pix_qr_code',
     ];
 
     protected function casts(): array

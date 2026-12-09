@@ -8,6 +8,12 @@ vi.mock('@/layouts/AdminLayout.vue', () => ({
 vi.mock('@/modules/auth/LoginView.vue', () => ({
   default: { template: '<div>Login</div>' },
 }))
+vi.mock('@/modules/public/LandingView.vue', () => ({
+  default: { template: '<div>Landing</div>' },
+}))
+vi.mock('@/modules/public/RegisterView.vue', () => ({
+  default: { template: '<div>Register</div>' },
+}))
 vi.mock('@/modules/dashboard/DashboardView.vue', () => ({
   default: { template: '<div>Dashboard</div>' },
 }))
@@ -45,6 +51,13 @@ describe('router guards', () => {
 
     await router.push('/pacientes')
     expect(router.currentRoute.value.name).toBe('login')
+
+    // Rotas públicas /inicio e /cadastro acessíveis sem login
+    await router.push('/inicio')
+    expect(router.currentRoute.value.name).toBe('landing')
+
+    await router.push('/cadastro')
+    expect(router.currentRoute.value.name).toBe('register')
 
     // Usuário sem permissão de usuários tenta acessar /usuarios -> redirecionado ao dashboard
     auth.user = {
