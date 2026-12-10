@@ -143,6 +143,11 @@ const router = createRouter({
           component: () => import('@/modules/platform/PlatformAdminView.vue'),
           meta: { requiresSuperAdmin: true },
         },
+        {
+          path: 'ajuda',
+          name: 'help-manual',
+          component: () => import('@/modules/help/HelpManualView.vue'),
+        },
       ],
     },
   ],

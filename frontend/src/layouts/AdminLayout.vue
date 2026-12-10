@@ -144,6 +144,13 @@ const navigationItems = computed(() => {
       visible: Boolean(auth.user?.is_super_admin),
       disabled: false,
     },
+    {
+      title: 'Manual e Ajuda',
+      icon: 'mdi-help-circle-outline',
+      to: '/ajuda',
+      visible: true,
+      disabled: false,
+    },
   ]
 
   return items.filter((item) => item.visible)

@@ -35,12 +35,18 @@ vi.mock('@/modules/subscription/SubscriptionView.vue', () => ({
 vi.mock('@/modules/platform/PlatformAdminView.vue', () => ({
   default: { template: '<div>PlatformAdmin</div>' },
 }))
+vi.mock('@/modules/help/HelpManualView.vue', () => ({
+  default: { template: '<div>HelpManual</div>' },
+}))
 
 import router from '../index'
 
 describe('router guards', () => {
   beforeEach(async () => {
     setActivePinia(createPinia())
+    const auth = useAuthStore()
+    auth.initialized = true
+    auth.user = null
     await router.push('/login')
   })
 
@@ -110,5 +116,8 @@ describe('router guards', () => {
 
     await router.push('/fornecedor')
     expect(router.currentRoute.value.name).toBe('platform-admin')
+
+    await router.push('/ajuda')
+    expect(router.currentRoute.value.name).toBe('help-manual')
   })
 })
