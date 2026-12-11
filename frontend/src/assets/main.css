@@ -69,7 +69,7 @@
 
 .admin-app-bar {
   border-bottom: 1px solid var(--clinic-border) !important;
-  background: #ffffff !important;
+  background: var(--clinic-surface) !important;
 }
 
 .unit-selector {
@@ -135,7 +135,7 @@
   height: 100%;
   border: 1px solid var(--clinic-border) !important;
   border-radius: 12px !important;
-  background: #ffffff !important;
+  background: var(--clinic-surface) !important;
 }
 
 .metric-card {

@@ -9,9 +9,19 @@
 
   --clinic-primary: #176b68;
   --clinic-background: #f5f7fa;
+  --clinic-surface: #ffffff;
   --clinic-border: #e8edf2;
   --clinic-text: #263746;
   --clinic-muted: #8492a0;
+}
+
+.v-theme--clinicDark {
+  --clinic-primary: #1f8a86;
+  --clinic-background: #0f172a;
+  --clinic-surface: #1e293b;
+  --clinic-border: #334155;
+  --clinic-text: #f1f5f9;
+  --clinic-muted: #94a3b8;
 }
 
 *,

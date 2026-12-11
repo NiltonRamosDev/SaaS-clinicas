@@ -74,6 +74,11 @@ async function submit() {
             </p>
           </div>
 
+          <v-alert v-if="auth.isAuthenticated" type="info" variant="tonal" density="compact" class="mb-4">
+            Você já está conectado como <strong>{{ auth.user?.name }}</strong>.
+            <router-link to="/" class="text-primary font-weight-medium ml-1">Voltar ao painel</router-link>
+          </v-alert>
+
           <v-alert v-if="errorMessage" type="error" variant="tonal" density="compact" class="mb-4">
             {{ errorMessage }}
           </v-alert>

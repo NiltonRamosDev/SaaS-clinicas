@@ -18,9 +18,9 @@
 ## 3. Fluxos Operacionais Principais
 
 ### 3.1. Operação Clínica
-- **Catálogo Clínico:** cadastre Especialidades, Serviços (com duração e valor padrão), Salas por unidade e Profissionais com suas grades semanais.
+- **Pré-requisitos antes do 1º agendamento:** certifique-se de ter cadastrados **Unidade ativa**, **Especialidades e Serviços** (com duração e valor padrão), **Salas por unidade** e **Profissionais** (vinculados à unidade/serviço e com **Grade de Horários** ativa).
 - **Pacientes:** cadastre pacientes com CPF válido, telefone, e-mail e preferência de recebimento de lembretes (LGPD).
-- **Agenda:** consulte disponibilidade em tempo real (com bloqueio automático de conflitos de profissional e sala), confirme presença, registre check-in, remarque ou cancele.
+- **Agenda:** selecione unidade, paciente, serviço, profissional e sala, consulte disponibilidade em tempo real (com bloqueio automático de conflitos de profissional e sala), confirme presença, registre check-in, remarque ou cancele.
 - **Prontuário Eletrônico:** registre evolução, sinais vitais, diagnóstico/CID, prescrições e anexos privados. Após **Finalizar**, o prontuário torna-se imutável e o agendamento é concluído automaticamente.
 
 ### 3.2. Gestão Financeira

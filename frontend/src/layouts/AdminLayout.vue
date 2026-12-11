@@ -1,12 +1,26 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useTheme } from 'vuetify'
 import { useAuthStore } from '@/stores/auth'
 import { formatUserInitials } from '@/utils/formatters'
 import ClinicCrossIcon from '@/components/ClinicCrossIcon.vue'
 
 const router = useRouter()
+const theme = useTheme()
 const auth = useAuthStore()
+
+const isDarkTheme = computed(() => theme.global.name.value === 'clinicDark')
+
+function toggleTheme() {
+  const next = isDarkTheme.value ? 'clinicLight' : 'clinicDark'
+  theme.global.name.value = next
+  try {
+    window.localStorage.setItem('clinic_theme', next)
+  } catch {
+    // ignora indisponibilidade de storage
+  }
+}
 
 async function logout() {
   await auth.logout()
@@ -225,13 +239,11 @@ const navigationItems = computed(() => {
       </template>
     </v-navigation-drawer>
 
-    <v-app-bar flat class="admin-app-bar">
+    <v-app-bar flat class="admin-app-bar px-3">
       <v-app-bar-nav-icon
         v-if="$vuetify.display.smAndDown"
         @click="drawer = !drawer"
       />
-
-      <v-spacer v-if="$vuetify.display.smAndDown" />
 
       <div class="unit-selector">
         <v-icon
@@ -263,26 +275,44 @@ const navigationItems = computed(() => {
         </v-chip>
       </div>
 
-      <v-divider vertical class="mx-4 my-4" />
+      <v-spacer />
 
-      <v-btn icon="mdi-bell-outline" variant="text" />
+      <div class="d-flex align-center">
+        <v-btn
+          :icon="isDarkTheme ? 'mdi-weather-sunny' : 'mdi-weather-night'"
+          :color="isDarkTheme ? 'warning' : 'secondary'"
+          variant="text"
+          :title="isDarkTheme ? 'Mudar para tema claro' : 'Mudar para tema escuro'"
+          @click="toggleTheme"
+        />
 
-      <v-avatar color="primary" size="38" class="ml-3">
-        <span class="text-white font-weight-bold">{{ userInitials }}</span>
-      </v-avatar>
+        <v-btn
+          icon="mdi-bell-outline"
+          color="secondary"
+          variant="text"
+          title="Notificações"
+          :to="auth.can('notifications.view') ? '/notificacoes' : undefined"
+        />
 
-      <div class="user-information ml-3 mr-4">
-        <div class="user-name">{{ auth.user?.name }}</div>
-        <div class="user-role">{{ auth.user?.role_label || 'Usuário' }}</div>
+        <v-divider vertical class="mx-3 my-3" />
+
+        <v-avatar color="primary" size="38">
+          <span class="text-white font-weight-bold">{{ userInitials }}</span>
+        </v-avatar>
+
+        <div class="user-information ml-3 mr-3 d-none d-sm-block">
+          <div class="user-name">{{ auth.user?.name }}</div>
+          <div class="user-role">{{ auth.user?.role_label || 'Usuário' }}</div>
+        </div>
+
+        <v-btn
+          icon="mdi-logout"
+          variant="text"
+          color="secondary"
+          title="Sair"
+          @click="logout"
+        />
       </div>
-
-      <v-btn
-        icon="mdi-logout"
-        variant="text"
-        color="secondary"
-        title="Sair"
-        @click="logout"
-      />
     </v-app-bar>
 
     <v-main>

@@ -11,9 +11,19 @@ import { createVuetify } from 'vuetify'
 import App from './App.vue'
 import router from './router'
 
+const savedTheme = (() => {
+  try {
+    return window.localStorage.getItem('clinic_theme') === 'clinicDark'
+      ? 'clinicDark'
+      : 'clinicLight'
+  } catch {
+    return 'clinicLight'
+  }
+})()
+
 const vuetify = createVuetify({
   theme: {
-    defaultTheme: 'clinicLight',
+    defaultTheme: savedTheme,
     themes: {
       clinicLight: {
         dark: false,
@@ -26,6 +36,19 @@ const vuetify = createVuetify({
           warning: '#D99A2B',
           error: '#C65353',
           info: '#3B82A0',
+        },
+      },
+      clinicDark: {
+        dark: true,
+        colors: {
+          primary: '#26A69A',
+          secondary: '#94A3B8',
+          background: '#0F172A',
+          surface: '#1E293B',
+          success: '#22C55E',
+          warning: '#F59E0B',
+          error: '#EF4444',
+          info: '#38BDF8',
         },
       },
     },

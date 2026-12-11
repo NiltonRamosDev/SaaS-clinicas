@@ -60,12 +60,36 @@ const onboardingChecklist = [
 ]
 
 const dailyFlow = [
-  { step: '1', label: 'Cadastro do Paciente', detail: 'CPF válido + consentimento LGPD para avisos' },
-  { step: '2', label: 'Agendamento', detail: 'Bloqueio automático de conflito de profissional e sala' },
-  { step: '3', label: 'Confirmação e Check-in', detail: 'Dispara e-mail automático e marca chegada na recepção' },
-  { step: '4', label: 'Atendimento e Prontuário', detail: 'Registro sigiloso com anexos privados e auditoria' },
-  { step: '5', label: 'Finalização', detail: 'Prontuário torna-se imutável e consulta é concluída' },
-  { step: '6', label: 'Financeiro e Relatórios', detail: 'Recebimento, fluxo de caixa e indicadores em tempo real' },
+  {
+    step: '1',
+    label: 'Base Clínica (1ª vez)',
+    detail: 'Unidade, Serviço/Procedimento, Profissional (+ Grade) e Sala cadastrados',
+  },
+  {
+    step: '2',
+    label: 'Cadastro do Paciente',
+    detail: 'CPF válido, contato e consentimento LGPD para avisos',
+  },
+  {
+    step: '3',
+    label: 'Agendamento',
+    detail: 'Seleciona Unidade, Paciente, Serviço, Profissional e Sala sem conflitos',
+  },
+  {
+    step: '4',
+    label: 'Confirmação e Check-in',
+    detail: 'Dispara e-mail automático e marca chegada na recepção',
+  },
+  {
+    step: '5',
+    label: 'Atendimento e Prontuário',
+    detail: 'Registro sigiloso com anexos, auditoria e finalização imutável',
+  },
+  {
+    step: '6',
+    label: 'Financeiro e Relatórios',
+    detail: 'Recebimento, fluxo de caixa e indicadores em tempo real',
+  },
 ]
 
 const modules = computed(() => {
@@ -92,7 +116,8 @@ const modules = computed(() => {
       profiles: ['admin', 'receptionist', 'professional'],
       summary: 'Controle completo de horários, disponibilidade e ciclo de vida das consultas.',
       steps: [
-        'Clique em Novo Agendamento e escolha paciente, serviço, profissional, sala e horário disponível.',
+        'Pré-requisitos obrigatórios antes de agendar: ter cadastrados Unidade ativa, Especialidade e Serviço/Procedimento, Profissional (vinculado à unidade/serviço e com Grade de Horários ativa) e o Paciente.',
+        'Clique em Novo Agendamento e escolha unidade, paciente, serviço, profissional, sala (opcional) e horário disponível.',
         'O sistema bloqueia automaticamente agendamentos fora da grade do profissional ou em conflito de profissional/sala.',
         'Use as ações rápidas do agendamento: Confirmar (envia e-mail ao paciente), Check-in (chegada na recepção), Remarcar (mantém histórico), Cancelar (com motivo e aviso por e-mail) ou registrar Falta (no-show).',
       ],
@@ -304,34 +329,19 @@ function printManual() {
       </v-btn>
     </div>
 
-    <!-- Fluxo ponta a ponta -->
-    <v-card class="mb-6" rounded="lg" variant="outlined">
-      <v-card-title class="text-subtitle-2 py-3 px-4 d-flex align-center ga-2">
-        <v-icon icon="mdi-transit-connection-variant" color="primary" size="20" />
-        Fluxo Operacional Completo (Ponta a Ponta)
-      </v-card-title>
-      <v-divider />
-      <v-card-text>
-        <v-row dense>
-          <v-col v-for="item in dailyFlow" :key="item.step" cols="12" sm="6" md="4" lg="2">
-            <v-card variant="tonal" color="primary" rounded="lg" class="pa-3 h-100">
-              <div class="text-caption font-weight-bold mb-1">PASSO {{ item.step }}</div>
-              <div class="text-body-2 font-weight-bold mb-1">{{ item.label }}</div>
-              <div class="text-caption">{{ item.detail }}</div>
-            </v-card>
-          </v-col>
-        </v-row>
-      </v-card-text>
-    </v-card>
-
-    <!-- Primeiros Passos (Onboarding) -->
+    <!-- Primeiros Passos (Configuração Obrigatória) -->
     <v-card class="mb-6" rounded="lg" variant="outlined">
       <v-card-title class="text-subtitle-2 py-3 px-4 d-flex align-center ga-2">
         <v-icon icon="mdi-rocket-launch-outline" color="success" size="20" />
-        Primeiros Passos — Configuração Inicial da Clínica
+        Primeiros Passos — Configuração Obrigatória Antes do Primeiro Agendamento
       </v-card-title>
       <v-divider />
       <v-card-text>
+        <v-alert type="info" variant="tonal" density="compact" class="mb-4">
+          Para realizar um agendamento, o sistema exige que estejam cadastrados: <strong>Unidade ativa</strong>,
+          <strong>Serviço/Procedimento</strong>, <strong>Profissional (com Grade de Horários)</strong> e o
+          <strong>Paciente</strong>. Siga a ordem abaixo na implantação inicial:
+        </v-alert>
         <v-row dense>
           <v-col v-for="item in onboardingChecklist" :key="item.step" cols="12" md="6">
             <div class="d-flex align-start ga-3 pa-2">
@@ -352,6 +362,26 @@ function printManual() {
                 Abrir
               </v-btn>
             </div>
+          </v-col>
+        </v-row>
+      </v-card-text>
+    </v-card>
+
+    <!-- Fluxo ponta a ponta -->
+    <v-card class="mb-6" rounded="lg" variant="outlined">
+      <v-card-title class="text-subtitle-2 py-3 px-4 d-flex align-center ga-2">
+        <v-icon icon="mdi-transit-connection-variant" color="primary" size="20" />
+        Fluxo Operacional Completo (Ponta a Ponta)
+      </v-card-title>
+      <v-divider />
+      <v-card-text>
+        <v-row dense>
+          <v-col v-for="item in dailyFlow" :key="item.step" cols="12" sm="6" md="4" lg="2">
+            <v-card variant="tonal" color="primary" rounded="lg" class="pa-3 h-100">
+              <div class="text-caption font-weight-bold mb-1">PASSO {{ item.step }}</div>
+              <div class="text-body-2 font-weight-bold mb-1">{{ item.label }}</div>
+              <div class="text-caption">{{ item.detail }}</div>
+            </v-card>
           </v-col>
         </v-row>
       </v-card-text>

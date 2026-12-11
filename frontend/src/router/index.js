@@ -16,7 +16,6 @@ const router = createRouter({
       path: '/cadastro',
       name: 'register',
       component: () => import('@/modules/public/RegisterView.vue'),
-      meta: { guestOnly: true },
     },
     {
       path: '/login',
